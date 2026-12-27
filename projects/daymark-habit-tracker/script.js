@@ -1,0 +1,11 @@
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+const toast = (message) => { const node = $('#toast'); if (!node) return; node.textContent = message; node.classList.add('show'); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(()=>node.classList.remove('show'), 2400); };
+const menu = $('.menu-toggle'); if (menu) menu.addEventListener('click',()=>{ const nav=$('.nav-links'); const open=nav.classList.toggle('open'); menu.setAttribute('aria-expanded',String(open)); });
+$$('.nav-links a').forEach(a=>a.addEventListener('click',()=>$('.nav-links')?.classList.remove('open')));
+const io = ('IntersectionObserver' in window) ? new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}}),{threshold:.12}) : null;
+$$('.reveal').forEach(el=>io?io.observe(el):el.classList.add('visible'));
+$$('form').forEach(form=>form.addEventListener('submit',e=>{ if(form.id==='book-form'||form.id==='stop-form'||form.id==='task-form') return; e.preventDefault(); toast('Thank you — this is a static demo form.'); form.reset(); }));
+const cta = $('#contact-form'); if(cta) cta.addEventListener('submit',e=>{e.preventDefault();toast('Thanks — demo request recorded in this preview.');cta.reset();});
+const habitKey='daymark-habits-v1'; let habitState={}; try{habitState=JSON.parse(localStorage.getItem(habitKey)||'{}')}catch{}
+const days=$$('.habit-day'); const updateHabits=()=>{let count=0;days.forEach(b=>{const on=!!habitState[b.dataset.day];b.setAttribute('aria-pressed',String(on));if(on)count++;});$('#habit-count').textContent=`${count} / 7`;$('#habit-note').textContent=count===7?'A full week of showing up. Lovely work.':`${count} day${count===1?'':'s'} checked. Small steps count.`;localStorage.setItem(habitKey,JSON.stringify(habitState));};days.forEach(b=>b.addEventListener('click',()=>{habitState[b.dataset.day]=!habitState[b.dataset.day];updateHabits();}));updateHabits();
